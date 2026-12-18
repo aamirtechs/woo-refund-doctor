@@ -42,6 +42,12 @@ def audit_single(overrides, **kwargs):
 
 
 class TestAuditRow(unittest.TestCase):
+    def test_rejects_nonfinite_amounts(self):
+        for raw in ("NaN", "sNaN", "Infinity", "-inf"):
+            with self.subTest(raw=raw):
+                with self.assertRaisesRegex(ValueError, "R-1: refund_amount"):
+                    wrd.parse_money(raw, "R-1", "refund_amount")
+
     def test_clean_refund(self):
         self.assertEqual(audit_single({}), [])
 
@@ -366,7 +372,7 @@ class TestCli(unittest.TestCase):
     def run_cli(self, args, content):
         """Run main() against a temp CSV file, capturing stdout."""
         with tempfile.NamedTemporaryFile("w", suffix=".csv",
-                                        delete=False) as handle:
+                                        encoding="utf-8", delete=False) as handle:
             handle.write(content)
             path = handle.name
         try:
